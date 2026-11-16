@@ -91,11 +91,6 @@ export default {
       component: () => import('@/view/member/register')
     },
     {
-      path: 'salemanprotocol',
-      name: 'd251b20e.6f717b',
-      component: () => import('@/view/member/salemanprotocol')
-    },
-    {
       path: 'mallrecharge',
       name: 'd251b20e.ba4d7a',
       component: () => import('@/view/mall/storeddeposit/index')

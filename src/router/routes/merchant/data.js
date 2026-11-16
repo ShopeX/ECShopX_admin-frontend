@@ -128,17 +128,6 @@ const routes = [
         }
       },
       {
-        name: 'marketingSalesman',
-        path: 'marketingsalesman',
-        component: () => import('@/view/guide/salesman'),
-        meta: {
-          aliasName: 'marketingsalesman',
-          icon: 'icon-salesman',
-          title: '6a7a6499.209e3b',
-          permissions: ['companydata.marketingsalesman']
-        }
-      },
-      {
         name: 'couponGrantSet',
         path: 'coupongrantset',
         component: () => import('@/view/member/cardticket/couponGrantSet'),

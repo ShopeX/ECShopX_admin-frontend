@@ -102,54 +102,6 @@ const routes = [
         }
       },
       {
-        name: 'marketingSalesman',
-        path: 'marketingsalesman',
-        component: () => import('@/view/guide/salesman'),
-        meta: {
-          aliasName: 'marketingsalesman',
-          icon: 'icon-salesman',
-          title: '766e6b00.808d6c',
-          permissions: ['shopadmin.store.marketingsalesman']
-        },
-        children: [
-          {
-            path: 'detail',
-            component: () => import('@/view/popularize/brokerageLog'),
-            meta: {
-              title: '766e6b00.306c79',
-              hidden: true
-            }
-          },
-          {
-            path: 'child',
-            component: () => import('@/view/popularize/children'),
-            meta: {
-              title: '766e6b00.884bdf',
-              hidden: true
-            }
-          },
-          {
-            path: 'children',
-            component: () => import('@/view/guide/children'),
-            meta: {
-              title: '766e6b00.a6ebab',
-              hidden: true
-            }
-          }
-        ]
-      },
-      {
-        name: 'popularizeGoods',
-        path: 'popularize/popularizegoods',
-        component: () => import('@/view/popularize/goodsStore'),
-        meta: {
-          aliasName: 'popularizegoods',
-          icon: 'icon-goods',
-          title: '766e6b00.ad8d69',
-          permissions: ['shopadmin.store.popularize.popularizegoods']
-        }
-      },
-      {
         name: 'popularizeList',
         path: 'marketing/popularize/popularizelist',
         component: () => import('@/view/popularize/list'),
@@ -177,38 +129,6 @@ const routes = [
             }
           }
         ]
-      },
-      {
-        name: 'popularizeData',
-        path: 'marketing/popularize/popularizedata',
-        component: () => import('@/view/popularize/data'),
-        meta: {
-          aliasName: 'popularizedata',
-          icon: 'icon-data',
-          title: '766e6b00.b0bf8e',
-          permissions: ['shopadmin.store.marketing.popularize.popularizedata']
-        },
-        children: [
-          {
-            path: 'detail',
-            component: () => import('@/view/popularize/brokerageLog'),
-            meta: {
-              title: '766e6b00.20cd45',
-              hidden: true
-            }
-          }
-        ]
-      },
-      {
-        name: 'popularizeWithdraw',
-        path: 'popularizewithdraw',
-        component: () => import('@/view/mall/marketing/salesmanwithdraw'),
-        meta: {
-          aliasName: 'popularizewithdraw',
-          icon: 'icon-withdraw',
-          title: '766e6b00.f8e42e',
-          permissions: ['shopadmin.store.popularizewithdraw']
-        }
       },
       {
         name: 'shopDecoration',

@@ -45,11 +45,6 @@ export default {
       component: () => import('@/view/guide/SalemanLoginHistory')
     },
     {
-      path: 'marketingsalesman',
-      name: 'e8045d5d.209e3b',
-      component: () => import('@/view/guide/salesman')
-    },
-    {
       path: 'coupongrantset',
       name: 'e8045d5d.0585e2',
       component: () => import('@/view/member/cardticket/couponGrantSet')

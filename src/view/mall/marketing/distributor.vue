@@ -348,16 +348,6 @@
           </template>
         </el-table-column>
 
-        <!-- <el-table-column width="100" label="开启业务员">
-          <template v-if="scope.row.is_valid !== 'delete'" slot-scope="scope">
-            <el-switch
-              v-model="scope.row.is_open_salesman"
-              active-color="#13ce66"
-              inactive-color="#cccccc"
-              @change="switchChange(scope.$index, scope.row)"
-            />
-          </template>
-        </el-table-column> -->
         <el-table-column width="150" :label="$t('b2fe051e.2e433b')">
           <template v-if="scope.row.is_valid !== 'delete'" slot-scope="scope">
             <el-switch
@@ -1434,7 +1424,6 @@ export default {
         distributor_id: row.distributor_id,
         is_ziti: row.is_ziti,
         is_delivery: row.is_delivery,
-        is_open_salesman: row.is_open_salesman,
         is_platform_store_buy: row.is_platform_store_buy,
         open_divided: row.open_divided
       }

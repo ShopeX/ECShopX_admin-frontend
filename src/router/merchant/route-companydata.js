@@ -108,15 +108,6 @@ export default {
         )
     },
     {
-      path: 'marketingsalesman',
-      name: `marketingsalesman`,
-      meta: {
-        title: `${name}-店铺导购员`
-      },
-      component: () =>
-        import(/* webpackChunkName: "companydata-marketingsalesman" */ '@/view/guide/salesman')
-    },
-    {
       path: 'coupongrantset',
       name: `coupongrantset`,
       meta: {

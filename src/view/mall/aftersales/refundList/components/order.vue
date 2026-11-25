@@ -97,6 +97,15 @@
             >
               {{ $t('822436ab.538b41') }}
             </el-button>
+            <el-button
+              v-if="isAbnormalRefundStatus(scope.row.refund_status)"
+              style="color: #459ae9"
+              type="text"
+              :loading="abnormalRefundingBn === scope.row.refund_bn"
+              @click="() => handleAbnormalRefund(scope.row)"
+            >
+              {{ $t('822436ab.ecx11406') }}
+            </el-button>
           </template>
         </el-table-column>
         <el-table-column prop="refund_bn" min-width="220" :label="$t('822436ab.b0612b')">
@@ -304,6 +313,16 @@
             <el-tag v-if="scope.row.refund_status == 'REFUNDCLOSE'" type="info" size="mini">
               {{ $t('822436ab.1d83a4') }}
             </el-tag>
+            <el-tag
+              v-else-if="scope.row.refund_status == 'PAY_AFTER_CANCEL'"
+              size="mini"
+              type="warning"
+            >
+              {{ $t('822436ab.ecx11407') }}
+            </el-tag>
+            <el-tag v-else-if="scope.row.refund_status == 'DUP_PAY'" size="mini" type="warning">
+              {{ $t('822436ab.ecx11408') }}
+            </el-tag>
           </template>
         </el-table-column>
       </el-table>
@@ -337,7 +356,7 @@ import { mapGetters } from 'vuex'
 import { exportRefundList } from '@/api/aftersales'
 import mixin, { pageMixin } from '@/mixins'
 import { i18n } from '@/i18n'
-import { formatMoneyWithSymbol, getCurrencySymbol } from '@/utils'
+import { formatMoneyWithSymbol, getCurrencySymbol, isAbnormalRefundStatus } from '@/utils'
 export default {
   mixins: [mixin, pageMixin],
   data() {
@@ -380,8 +399,11 @@ export default {
         { name: i18n.t('822436ab.0a7dff'), value: 'CANCEL' },
         { name: i18n.t('822436ab.cd3291'), value: 'PROCESSING' },
         { name: i18n.t('822436ab.c59ead'), value: 'CHANGE' },
-        { name: i18n.t('822436ab.1d83a4'), value: 'REFUNDCLOSE' }
+        { name: i18n.t('822436ab.1d83a4'), value: 'REFUNDCLOSE' },
+        { name: i18n.t('822436ab.ecx11407'), value: 'PAY_AFTER_CANCEL' },
+        { name: i18n.t('822436ab.ecx11408'), value: 'DUP_PAY' }
       ],
+      abnormalRefundingBn: '',
       refundDialog: false,
       refundLoading: false,
       refundForm: {
@@ -482,6 +504,7 @@ export default {
   methods: {
     formatMoneyWithSymbol,
     getCurrencySymbol,
+    isAbnormalRefundStatus,
     handleDetail(row) {
       this.$router.push({
         path: this.matchRoutePath('detail'),
@@ -614,6 +637,23 @@ export default {
         this.fetchList()
       } catch (error) {
         this.refundLoading = false
+      }
+    },
+    async handleAbnormalRefund({ refund_bn }) {
+      if (this.abnormalRefundingBn) {
+        return
+      }
+      this.abnormalRefundingBn = refund_bn
+      try {
+        const result = await this.$api.aftersales.abnormalRefund(refund_bn)
+        if (result && result.refund_status === 'SUCCESS') {
+          this.$message.success(this.$t('822436ab.d58cbd'))
+        }
+        await this.fetchList()
+      } catch (error) {
+        // 错误由全局请求拦截提示
+      } finally {
+        this.abnormalRefundingBn = ''
       }
     },
     async getDistributorList() {

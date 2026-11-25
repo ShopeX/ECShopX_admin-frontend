@@ -62,7 +62,7 @@
         </el-table-column>
         <el-table-column :label="$t('7533538d.2b6bc0')" width="100">
           <template slot-scope="scope">
-            <el-link v-if="scope.row.is_resubmit === false">
+            <el-link v-if="canShowRefundErrorLogResubmit(scope.row)">
               <el-button type="primary" size="mini" @click="refundResubmit(scope.row)">
                 {{ $t('7533538d.ece899') }}
               </el-button>
@@ -89,6 +89,7 @@
 <script>
 import { mapGetters } from 'vuex'
 import { getRefundErrorLogsList, refundResubmit } from '../../../api/trade'
+import { canShowRefundErrorLogResubmit } from '@/utils'
 
 export default {
   data() {
@@ -113,6 +114,7 @@ export default {
     this.getDataList(this.params)
   },
   methods: {
+    canShowRefundErrorLogResubmit,
     handleClick(tab, event) {
       this.activeName = tab.name
       this.params.status = tab.name == 'all' ? '' : tab.name

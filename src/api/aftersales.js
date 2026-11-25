@@ -188,3 +188,10 @@ export function refundOffline(data) {
     params: data
   })
 }
+
+export function abnormalRefund(refundBn) {
+  return fetch({
+    url: '/refund/' + refundBn + '/abnormal-refund',
+    method: 'post'
+  })
+}

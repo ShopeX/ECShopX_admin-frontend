@@ -53,7 +53,7 @@
       </el-table-column>
       <el-table-column :label="$t('44537686.2b6bc0')" width="100">
         <template slot-scope="scope">
-          <el-link v-if="scope.row.is_resubmit === false">
+          <el-link v-if="canShowRefundErrorLogResubmit(scope.row)">
             <el-button type="primary" size="mini" @click="refundResubmit(scope.row)">
               {{ $t('44537686.ece899') }}
             </el-button>
@@ -80,6 +80,7 @@
 import { mapGetters } from 'vuex'
 import mixin, { pageMixin } from '@/mixins'
 import { i18n } from '@/i18n'
+import { canShowRefundErrorLogResubmit } from '@/utils'
 
 export default {
   mixins: [mixin, pageMixin],
@@ -109,6 +110,7 @@ export default {
     this.fetchList()
   },
   methods: {
+    canShowRefundErrorLogResubmit,
     dateStrToTimeStamp(str) {
       return Date.parse(new Date(str)) / 1000
     },

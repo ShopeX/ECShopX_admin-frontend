@@ -87,15 +87,12 @@
       margin-right: 20px;
     }
   }
-  .el-table__expand-icon {
-    position: absolute;
-  }
   .item-info {
     display: flex;
-    margin-left: 30px;
+    align-items: flex-start;
   }
   .item-spec {
-    margin-left: 64px;
+    padding-left: 8px;
   }
   .item-image {
     width: 64px;
@@ -107,18 +104,13 @@
     display: flex;
   }
 
+  .goods-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
   .goods-table {
-    .el-table__body-wrapper,
-    .el-table__fixed-right {
-      .el-table__row {
-        .el-table__cell:nth-child(2) .cell {
-          display: flex;
-        }
-      }
-    }
-    .el-table__fixed-body-wrapper {
-      top: 36px !important;
-    }
+    width: 100%;
   }
 }
 .popover-table-edit {
@@ -244,254 +236,255 @@
           </el-button>
         </div>
 
-        <el-table
-          v-loading="loading"
-          class="goods-table"
-          :data="tableData"
-          row-key="tid"
-          border
-          default-expand-all
-          :tree-props="{ children: 'spec_items' }"
-          @select-all="onSelectAll"
-        >
-          <el-table-column type="selection" width="55">
-            <template slot-scope="scope">
-              <el-checkbox v-if="!scope.row.is_sku" v-model="scope.row.checked" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="item_name" :label="$t('2ff5650c.07ec01')" width="380">
-            <template slot-scope="scope">
-              <div v-if="!scope.row.is_sku" class="item-info">
-                <div>
-                  <el-image class="item-image" :src="scope.row.pics[0]" fit="cover" />
-                </div>
-                <div>
-                  <div class="item-name">{{ scope.row.item_name }}</div>
-                  <div class="item-bn">
-                    {{ $t('2ff5650c.4bb294') }}{{ scope.row.item_bn }}
-                    <el-button
-                      v-if="scope.row.nospec != 'true' && !adminDisabled"
-                      style="margin-left: 4px"
-                      type="text"
-                      @click="onSelectSku(scope.row)"
-                    >
-                      {{ $t('2ff5650c.a0f99d') }}
-                    </el-button>
+        <div class="goods-table-wrap">
+          <el-table
+            ref="goodsTable"
+            v-loading="loading"
+            class="goods-table"
+            :data="tableData"
+            row-key="tid"
+            border
+            default-expand-all
+            :tree-props="{ children: 'spec_items' }"
+            @select-all="onSelectAll"
+          >
+            <el-table-column prop="item_name" :label="$t('2ff5650c.07ec01')" min-width="380">
+              <template slot-scope="scope">
+                <div v-if="!scope.row.is_sku" class="item-info">
+                  <div>
+                    <el-image class="item-image" :src="scope.row.pics[0]" fit="cover" />
+                  </div>
+                  <div>
+                    <div class="item-name">{{ scope.row.item_name }}</div>
+                    <div class="item-bn">
+                      {{ $t('2ff5650c.4bb294') }}{{ scope.row.item_bn }}
+                      <el-button
+                        v-if="scope.row.nospec != 'true' && !adminDisabled"
+                        style="margin-left: 4px"
+                        type="text"
+                        @click="onSelectSku(scope.row)"
+                      >
+                        {{ $t('2ff5650c.a0f99d') }}
+                      </el-button>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div v-else>
-                <div class="item-spec">{{ scope.row.item_spec_desc }}</div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="store" :label="$t('2ff5650c.50b64f')">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
-            >
-              {{ scope.row.store }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="price" :label="$t('2ff5650c.3af230')" width="120">
-            <template slot-scope="scope">
-              {{ scope.row.price / 100 }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="price" :label="$t('2ff5650c.140b3a')" width="120">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
-            >
-              {{ scope.row.price / 100 }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="activity_price" :label="$t('2ff5650c.49e9e4')" width="120">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
-            >
-              <span>{{ scope.row.activity_price }}</span>
-              <el-popover
-                v-if="!adminDisabled"
-                placement="top"
-                trigger="click"
-                @show="
-                  () => {
-                    tempModify.activity_price = scope.row.activity_price
-                  }
-                "
-              >
-                <div class="popover-edit popover-table-edit">
-                  <el-input v-model="tempModify.activity_price" class="edit-input" />
-                  <el-button
-                    type="primary"
-                    size="mini"
-                    @click="onModifyActivityItem(scope.row, 'activity_price')"
-                  >
-                    {{ $t('2ff5650c.38cf16') }}
-                  </el-button>
+                <div v-else>
+                  <div class="item-spec">{{ scope.row.item_spec_desc }}</div>
                 </div>
-                <el-button slot="reference" type="text">
-                  <i class="el-icon-edit" />
-                </el-button>
-              </el-popover>
-            </template>
-          </el-table-column>
-          <el-table-column prop="activity_store" :label="$t('2ff5650c.a43d00')">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
+              </template>
+            </el-table-column>
+            <el-table-column
+              type="selection"
+              fixed="left"
+              width="55"
+              align="center"
+              class-name="goods-table-select-col"
             >
-              <span>{{ formBase.value == '1' ? 0 : scope.row.activity_store }}</span>
-              <el-popover
-                v-if="!adminDisabled"
-                placement="top"
-                trigger="click"
-                @show="
-                  () => {
-                    tempModify.activity_store = scope.row.activity_store
-                  }
-                "
-              >
-                <div class="popover-edit popover-table-edit">
-                  <el-input v-model="tempModify.activity_store" class="edit-input" />
-                  <el-button
-                    type="primary"
-                    size="mini"
-                    @click="onModifyActivityItem(scope.row, 'activity_store')"
-                  >
-                    {{ $t('2ff5650c.38cf16') }}
-                  </el-button>
-                </div>
-                <el-button slot="reference" :disabled="formBase.value == '1'" type="text">
-                  <i class="el-icon-edit" />
-                </el-button>
-              </el-popover>
-            </template>
-          </el-table-column>
-          <el-table-column prop="sort" :label="$t('2ff5650c.c360e9')">
-            <template slot-scope="scope">
-              <span>{{ scope.row.sort }}</span>
-              <el-popover
-                v-if="!adminDisabled"
-                placement="top"
-                trigger="click"
-                @show="
-                  () => {
-                    tempModify.sort = scope.row.sort
-                  }
-                "
-              >
-                <div class="popover-edit popover-table-edit">
-                  <el-input v-model="tempModify.sort" class="edit-input" />
-                  <el-button
-                    type="primary"
-                    size="mini"
-                    @click="onModifyActivityItem(scope.row, 'sort')"
-                  >
-                    {{ $t('2ff5650c.38cf16') }}
-                  </el-button>
-                </div>
-                <el-button slot="reference" type="text">
-                  <i class="el-icon-edit" />
-                </el-button>
-              </el-popover>
-            </template>
-          </el-table-column>
-          <el-table-column prop="limit_num" :label="$t('2ff5650c.9542cd')" width="120">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
+              <template slot-scope="scope">
+                <el-checkbox v-if="!scope.row.is_sku" v-model="scope.row.checked" />
+              </template>
+            </el-table-column>
+            <el-table-column
+              fixed="left"
+              :label="$t('2ff5650c.2b6bc0')"
+              width="88"
+              align="center"
+              class-name="goods-table-op-col"
             >
-              <span>{{ scope.row.limit_num }}</span>
-              <el-popover
-                v-if="!adminDisabled"
-                placement="top"
-                trigger="click"
-                @show="
-                  () => {
-                    tempModify.limit_num = scope.row.limit_num
-                  }
-                "
-              >
-                <div class="popover-edit popover-table-edit">
-                  <el-input v-model="tempModify.limit_num" class="edit-input" />
-                  <el-button
-                    type="primary"
-                    size="mini"
-                    @click="onModifyActivityItem(scope.row, 'limit_num')"
-                  >
-                    {{ $t('2ff5650c.38cf16') }}
-                  </el-button>
-                </div>
-                <el-button slot="reference" type="text">
-                  <i class="el-icon-edit" />
+              <template slot-scope="scope">
+                <el-button
+                  v-if="!adminDisabled && isActivitySkuRow(scope.row)"
+                  type="text"
+                  @click="toggleShelfStatus(scope.row)"
+                >
+                  {{
+                    Number(scope.row.shelf_status) === 1
+                      ? $t('b7aea01d.d2379a')
+                      : $t('b7aea01d.4a5098')
+                  }}
                 </el-button>
-              </el-popover>
-            </template>
-          </el-table-column>
-          <el-table-column prop="limit_fee" :label="$t('2ff5650c.0588d2')" width="120">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
-            >
-              <span>{{ scope.row.limit_fee }}</span>
-              <el-popover
-                v-if="!adminDisabled"
-                placement="top"
-                trigger="click"
-                @show="
-                  () => {
-                    tempModify.limit_fee = scope.row.limit_fee
-                  }
-                "
-              >
-                <div class="popover-edit popover-table-edit">
-                  <el-input v-model="tempModify.limit_fee" class="edit-input" />
-                  <el-button
-                    type="primary"
-                    size="mini"
-                    @click="onModifyActivityItem(scope.row, 'limit_fee')"
+              </template>
+            </el-table-column>
+            <el-table-column prop="store" :label="$t('2ff5650c.50b64f')" width="100">
+              <template slot-scope="scope">
+                <span v-if="isActivitySkuRow(scope.row)">{{ scope.row.store }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="price" :label="$t('2ff5650c.3af230')" width="120">
+              <template slot-scope="scope">
+                <span v-if="isActivitySkuRow(scope.row)">{{ scope.row.price / 100 }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="price" :label="$t('2ff5650c.140b3a')" width="120">
+              <template slot-scope="scope">
+                <span v-if="isActivitySkuRow(scope.row)">{{ scope.row.price / 100 }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="activity_price" :label="$t('2ff5650c.49e9e4')" width="120">
+              <template slot-scope="scope">
+                <template v-if="isActivitySkuRow(scope.row)">
+                  <span>{{ scope.row.activity_price }}</span>
+                  <el-popover
+                    v-if="!adminDisabled"
+                    placement="top"
+                    trigger="click"
+                    @show="
+                      () => {
+                        tempModify.activity_price = scope.row.activity_price
+                      }
+                    "
                   >
-                    {{ $t('2ff5650c.38cf16') }}
+                    <div class="popover-edit popover-table-edit">
+                      <el-input v-model="tempModify.activity_price" class="edit-input" />
+                      <el-button
+                        type="primary"
+                        size="mini"
+                        @click="onModifyActivityItem(scope.row, 'activity_price')"
+                      >
+                        {{ $t('2ff5650c.38cf16') }}
+                      </el-button>
+                    </div>
+                    <el-button slot="reference" type="text">
+                      <i class="el-icon-edit" />
+                    </el-button>
+                  </el-popover>
+                </template>
+              </template>
+            </el-table-column>
+            <el-table-column prop="activity_store" :label="$t('2ff5650c.a43d00')" width="110">
+              <template slot-scope="scope">
+                <template v-if="isActivitySkuRow(scope.row)">
+                  <span>{{ formBase.value == '1' ? 0 : scope.row.activity_store }}</span>
+                  <el-popover
+                    v-if="!adminDisabled"
+                    placement="top"
+                    trigger="click"
+                    @show="
+                      () => {
+                        tempModify.activity_store = scope.row.activity_store
+                      }
+                    "
+                  >
+                    <div class="popover-edit popover-table-edit">
+                      <el-input v-model="tempModify.activity_store" class="edit-input" />
+                      <el-button
+                        type="primary"
+                        size="mini"
+                        @click="onModifyActivityItem(scope.row, 'activity_store')"
+                      >
+                        {{ $t('2ff5650c.38cf16') }}
+                      </el-button>
+                    </div>
+                    <el-button slot="reference" :disabled="formBase.value == '1'" type="text">
+                      <i class="el-icon-edit" />
+                    </el-button>
+                  </el-popover>
+                </template>
+              </template>
+            </el-table-column>
+            <el-table-column prop="sort" :label="$t('2ff5650c.c360e9')" width="88">
+              <template slot-scope="scope">
+                <span>{{ scope.row.sort }}</span>
+                <el-popover
+                  v-if="!adminDisabled"
+                  placement="top"
+                  trigger="click"
+                  @show="
+                    () => {
+                      tempModify.sort = scope.row.sort
+                    }
+                  "
+                >
+                  <div class="popover-edit popover-table-edit">
+                    <el-input v-model="tempModify.sort" class="edit-input" />
+                    <el-button
+                      type="primary"
+                      size="mini"
+                      @click="onModifyActivityItem(scope.row, 'sort')"
+                    >
+                      {{ $t('2ff5650c.38cf16') }}
+                    </el-button>
+                  </div>
+                  <el-button slot="reference" type="text">
+                    <i class="el-icon-edit" />
                   </el-button>
-                </div>
-                <el-button slot="reference" type="text">
-                  <i class="el-icon-edit" />
-                </el-button>
-              </el-popover>
-            </template>
-          </el-table-column>
-          <el-table-column prop="shelf_status" :label="$t('d41d8cd9.3fea7c')" width="90">
-            <template
-              v-if="(scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true'"
-              slot-scope="scope"
-            >
-              <span>{{
-                Number(scope.row.shelf_status) === 1 ? $t('b7aea01d.4a5098') : $t('b7aea01d.d2379a')
-              }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column fixed="left" :label="$t('2ff5650c.2b6bc0')" width="120px">
-            <template slot-scope="scope">
-              <el-button
-                v-if="
-                  !adminDisabled &&
-                  ((scope.row.nospec == 'false' && scope.row.is_sku) || scope.row.nospec == 'true')
-                "
-                type="text"
-                @click="toggleShelfStatus(scope.row)"
-              >
-                {{
+                </el-popover>
+              </template>
+            </el-table-column>
+            <el-table-column prop="limit_num" :label="$t('2ff5650c.9542cd')" width="120">
+              <template slot-scope="scope">
+                <template v-if="isActivitySkuRow(scope.row)">
+                  <span>{{ scope.row.limit_num }}</span>
+                  <el-popover
+                    v-if="!adminDisabled"
+                    placement="top"
+                    trigger="click"
+                    @show="
+                      () => {
+                        tempModify.limit_num = scope.row.limit_num
+                      }
+                    "
+                  >
+                    <div class="popover-edit popover-table-edit">
+                      <el-input v-model="tempModify.limit_num" class="edit-input" />
+                      <el-button
+                        type="primary"
+                        size="mini"
+                        @click="onModifyActivityItem(scope.row, 'limit_num')"
+                      >
+                        {{ $t('2ff5650c.38cf16') }}
+                      </el-button>
+                    </div>
+                    <el-button slot="reference" type="text">
+                      <i class="el-icon-edit" />
+                    </el-button>
+                  </el-popover>
+                </template>
+              </template>
+            </el-table-column>
+            <el-table-column prop="limit_fee" :label="$t('2ff5650c.0588d2')" width="120">
+              <template slot-scope="scope">
+                <template v-if="isActivitySkuRow(scope.row)">
+                  <span>{{ scope.row.limit_fee }}</span>
+                  <el-popover
+                    v-if="!adminDisabled"
+                    placement="top"
+                    trigger="click"
+                    @show="
+                      () => {
+                        tempModify.limit_fee = scope.row.limit_fee
+                      }
+                    "
+                  >
+                    <div class="popover-edit popover-table-edit">
+                      <el-input v-model="tempModify.limit_fee" class="edit-input" />
+                      <el-button
+                        type="primary"
+                        size="mini"
+                        @click="onModifyActivityItem(scope.row, 'limit_fee')"
+                      >
+                        {{ $t('2ff5650c.38cf16') }}
+                      </el-button>
+                    </div>
+                    <el-button slot="reference" type="text">
+                      <i class="el-icon-edit" />
+                    </el-button>
+                  </el-popover>
+                </template>
+              </template>
+            </el-table-column>
+            <el-table-column prop="shelf_status" :label="$t('d41d8cd9.3fea7c')" width="90">
+              <template slot-scope="scope">
+                <span v-if="isActivitySkuRow(scope.row)">{{
                   Number(scope.row.shelf_status) === 1
-                    ? $t('b7aea01d.d2379a')
-                    : $t('b7aea01d.4a5098')
-                }}
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+                    ? $t('b7aea01d.4a5098')
+                    : $t('b7aea01d.d2379a')
+                }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
 
         <el-pagination
           style="text-align: center; margin-top: 10px"
@@ -697,7 +690,30 @@ export default {
       fetch: this.getActivityItems
     }).nextPage()
   },
+  mounted() {
+    this._onGoodsTableResize = () => this.layoutGoodsTable()
+    window.addEventListener('resize', this._onGoodsTableResize)
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this._onGoodsTableResize)
+  },
   methods: {
+    layoutGoodsTable() {
+      this.$refs.goodsTable && this.$refs.goodsTable.doLayout()
+    },
+    getDefaultPatchForm() {
+      return {
+        item_id: [],
+        activity_price: 0,
+        activity_store: 0,
+        sort: 0,
+        limit_num: 0,
+        limit_fee: 0
+      }
+    },
+    isActivitySkuRow(row) {
+      return (row.nospec === 'false' && row.is_sku) || row.nospec === 'true'
+    },
     toggleCategoryFilter() {
       this.categoryFilterVisible = !this.categoryFilterVisible
     },
@@ -750,7 +766,10 @@ export default {
     handlePatchAction() {
       const itemIds = this.collectSelectedItemIds()
       if (itemIds.length > 0) {
-        this.patchForm.item_id = itemIds
+        this.patchForm = {
+          ...this.getDefaultPatchForm(),
+          item_id: itemIds
+        }
         this.patchDialog = true
       } else {
         this.$message.error(this.$t('2ff5650c.c5c5f2'))
@@ -794,6 +813,7 @@ export default {
       }
       await this.$api.marketing.updateActivityItem(params)
       this.patchDialog = false
+      this.patchForm = this.getDefaultPatchForm()
       this.pagesQuery.refresh()
     },
     onSelectAll(selection) {
@@ -891,6 +911,7 @@ export default {
       this.page = page
       this.total = total_count
       this.pagesQuery.setTotal(total_count)
+      this.$nextTick(() => this.layoutGoodsTable())
     },
     async onSelectSku({ goods_id, item_id, default_item_id, item_name, item_bn, spec_items = [] }) {
       const { data } = await this.$picker.goodsSku({

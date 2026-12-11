@@ -10,12 +10,12 @@
         <el-date-picker
           v-model="queryForm.datetime"
           type="daterange"
+          value-format="yyyy-MM-dd"
           format="yyyy-MM-dd"
-          :clearable="false"
+          clearable
           :range-separator="$t('1f1701db.981cbe')"
           :start-placeholder="$t('1f1701db.b44c0f')"
           :end-placeholder="$t('1f1701db.1d468b')"
-          :default-time="defaultTime"
           :picker-options="pickerOptions"
         />
       </SpFilterFormItem>
@@ -68,8 +68,9 @@ import { i18n } from '@/i18n'
 
 export default {
   data() {
-    const defaultStartDate = moment().subtract(8, 'day')
-    const defaultEndDate = moment().subtract(1, 'day')
+    const defaultStartDate = moment().subtract(8, 'day').format('YYYY-MM-DD')
+    const defaultEndDate = moment().subtract(1, 'day').format('YYYY-MM-DD')
+    const maxSelectable = moment().subtract(1, 'day').endOf('day').valueOf()
     return {
       loading: true,
       exportloading: false,
@@ -78,37 +79,45 @@ export default {
         datetime: [defaultStartDate, defaultEndDate],
         activity_id: ''
       },
-      defaultTime: ['00:00:00', '23:59:59'],
       tableData: [],
       pickerOptions: {
         shortcuts: [
           {
             text: i18n.t('1f1701db.56ee10'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 8)
-              picker.$emit('pick', [start, defaultEndDate])
+              const end = new Date()
+              end.setHours(0, 0, 0, 0)
+              end.setTime(end.getTime() - 3600 * 1000 * 24)
+              const start = new Date(end.getTime())
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+              picker.$emit('pick', [start, end])
             }
           },
           {
             text: i18n.t('1f1701db.335dfc'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 31)
-              picker.$emit('pick', [start, defaultEndDate])
+              const end = new Date()
+              end.setHours(0, 0, 0, 0)
+              end.setTime(end.getTime() - 3600 * 1000 * 24)
+              const start = new Date(end.getTime())
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+              picker.$emit('pick', [start, end])
             }
           },
           {
             text: i18n.t('1f1701db.d96eb4'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 91)
-              picker.$emit('pick', [start, defaultEndDate])
+              const end = new Date()
+              end.setHours(0, 0, 0, 0)
+              end.setTime(end.getTime() - 3600 * 1000 * 24)
+              const start = new Date(end.getTime())
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
+              picker.$emit('pick', [start, end])
             }
           }
         ],
         disabledDate: (time) => {
-          return time.getTime() > defaultEndDate
+          return time.getTime() > maxSelectable
         }
       },
       allListData: [],
@@ -155,7 +164,14 @@ export default {
   methods: {
     async fetch() {
       const { datetime, activity_id } = this.queryForm || {}
-      const [display_time_begin, display_time_end] = datetime || []
+      if (!datetime || datetime.length !== 2) {
+        this.tableData = []
+        this.$nextTick(() => {
+          if (this.$refs.finder) this.$refs.finder.refresh()
+        })
+        return
+      }
+      const [display_time_begin, display_time_end] = datetime
       const { list } = await this.$api.datacube.getGoodsData({
         start: moment(display_time_begin).format('YYYY-MM-DD'),
         end: moment(display_time_end).format('YYYY-MM-DD'),

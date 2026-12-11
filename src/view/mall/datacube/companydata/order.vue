@@ -19,11 +19,12 @@
           v-model="queryForm.datetime"
           type="daterange"
           align="right"
+          value-format="yyyy-MM-dd"
           format="yyyy-MM-dd"
           :range-separator="$t('8e2ca557.981cbe')"
           :start-placeholder="$t('8e2ca557.b44c0f')"
           :end-placeholder="$t('8e2ca557.1d468b')"
-          :clearable="false"
+          clearable
           :picker-options="pickerOptions"
         />
       </SpFilterFormItem>
@@ -87,8 +88,9 @@ import { DualAxes } from '@antv/g2plot'
 import { i18n } from '@/i18n'
 export default {
   data() {
-    const start = moment().subtract('8', 'day')
-    const end = moment().subtract('1', 'day')
+    const start = moment().subtract(8, 'day').format('YYYY-MM-DD')
+    const end = moment().subtract(1, 'day').format('YYYY-MM-DD')
+    const maxSelectable = moment().subtract(1, 'day').endOf('day').valueOf()
     return {
       queryForm: {
         datetime: [start, end],
@@ -152,30 +154,39 @@ export default {
           {
             text: i18n.t('8e2ca557.56ee10'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 8)
-              picker.$emit('pick', [start, end])
+              const endDate = new Date()
+              endDate.setHours(0, 0, 0, 0)
+              endDate.setTime(endDate.getTime() - 3600 * 1000 * 24)
+              const startDate = new Date(endDate.getTime())
+              startDate.setTime(startDate.getTime() - 3600 * 1000 * 24 * 7)
+              picker.$emit('pick', [startDate, endDate])
             }
           },
           {
             text: i18n.t('8e2ca557.335dfc'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 31)
-              picker.$emit('pick', [start, end])
+              const endDate = new Date()
+              endDate.setHours(0, 0, 0, 0)
+              endDate.setTime(endDate.getTime() - 3600 * 1000 * 24)
+              const startDate = new Date(endDate.getTime())
+              startDate.setTime(startDate.getTime() - 3600 * 1000 * 24 * 30)
+              picker.$emit('pick', [startDate, endDate])
             }
           },
           {
             text: i18n.t('8e2ca557.d96eb4'),
             onClick(picker) {
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 91)
-              picker.$emit('pick', [start, end])
+              const endDate = new Date()
+              endDate.setHours(0, 0, 0, 0)
+              endDate.setTime(endDate.getTime() - 3600 * 1000 * 24)
+              const startDate = new Date(endDate.getTime())
+              startDate.setTime(startDate.getTime() - 3600 * 1000 * 24 * 90)
+              picker.$emit('pick', [startDate, endDate])
             }
           }
         ],
         disabledDate: (time) => {
-          return time.getTime() > end
+          return time.getTime() > maxSelectable
         }
       },
       line: null
@@ -194,10 +205,16 @@ export default {
       this.fetchStatisticData()
     },
     async fetchStatisticData() {
-      const {
-        datetime: [start, end],
-        activity_id
-      } = this.queryForm
+      const { datetime, activity_id } = this.queryForm
+      if (!datetime || datetime.length !== 2) {
+        this.tableData = []
+        this.loading = false
+        this.$nextTick(() => {
+          if (this.$refs.finder) this.$refs.finder.refresh()
+        })
+        return
+      }
+      const [start, end] = datetime
       const params = {
         start: moment(start).format('YYYY-MM-DD'),
         end: moment(end).format('YYYY-MM-DD'),

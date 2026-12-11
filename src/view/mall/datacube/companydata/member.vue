@@ -33,6 +33,7 @@
           alue-format="yyyy-MM-dd"
           align="right"
           unlink-panels
+          clearable
           :range-separator="$t('6bed2575.981cbe')"
           :start-placeholder="$t('6bed2575.b44c0f')"
           :end-placeholder="$t('6bed2575.1d468b')"
@@ -154,11 +155,19 @@ export default {
       this.chartInit(tab.name)
     },
     dateChange(val) {
+      if (!val || val.length !== 2) {
+        this.params.start = ''
+        this.params.end = ''
+        return
+      }
       this.params.start = val[0]
       this.params.end = val[1]
       // this.getCompanyDataList(this.activeName)
     },
     getCompanyDataList(pane_name) {
+      if (!this.params.vdate || this.params.vdate.length !== 2) {
+        return
+      }
       this.dataTimeArr = []
       this.dataInfo.member_count.data_list = []
       this.dataInfo.member_count.total_num = 0

@@ -28,7 +28,7 @@
   &__content {
     margin-left: 0;
     &.mini {
-      width: 214px;
+      width: 230px;
     }
     &.max {
       width: 526px;
@@ -55,6 +55,9 @@
       }
       .el-range__icon {
         display: none !important;
+      }
+      .el-range__close-icon {
+        display: inline-block !important;
       }
       .el-range-input {
         width: 82px;

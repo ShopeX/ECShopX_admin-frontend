@@ -13,6 +13,7 @@
           alue-format="yyyy-MM-dd"
           align="right"
           unlink-panels
+          clearable
           :range-separator="$t('5d9377e9.981cbe')"
           :start-placeholder="$t('5d9377e9.b44c0f')"
           :end-placeholder="$t('5d9377e9.1d468b')"
@@ -346,6 +347,11 @@ export default {
       }
     },
     dateChange(val) {
+      if (!val || val.length !== 2) {
+        this.params.start = ''
+        this.params.end = ''
+        return
+      }
       this.params.start = val[0]
       this.params.end = val[1]
     },
@@ -358,6 +364,9 @@ export default {
       })
     },
     getDistributorDataList() {
+      if (!this.params.vdate || this.params.vdate.length !== 2) {
+        return
+      }
       this.userTimeArr = []
       this.list.memberData = []
       this.list.aftersalesData = []
